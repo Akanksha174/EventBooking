@@ -11,3 +11,9 @@ export function parse<S extends z.ZodType>(schema: S, input: unknown): z.infer<S
   }
   return result.data;
 }
+
+/** Route ids such as /events/7. */
+export const idSchema = z.coerce.number().int().positive();
+
+/** Accepts an ISO date-time and normalises it to UTC. */
+export const isoDate = z.iso.datetime({ offset: true }).transform((s) => new Date(s).toISOString());
