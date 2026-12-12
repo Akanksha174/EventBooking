@@ -1,17 +1,50 @@
 @import "tailwindcss";
 
-body { @apply bg-stone-50 text-slate-900 antialiased; }
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  /* sage green replaces indigo */
+  --color-indigo-50: #f3f6f3;
+  --color-indigo-100: #e6ede7;
+  --color-indigo-200: #cfddd2;
+  --color-indigo-300: #adc4b3;
+  --color-indigo-400: #85a58f;
+  --color-indigo-500: #668a72;
+  --color-indigo-600: #4f7059;
+  --color-indigo-700: #405a49;
+  --color-indigo-800: #35493c;
+  --color-indigo-900: #2c3b32;
+
+  /* warm greys replace slate */
+  --color-slate-50: #f8f7f4;
+  --color-slate-100: #f1efea;
+  --color-slate-200: #e5e2da;
+  --color-slate-300: #d3cfc4;
+  --color-slate-400: #a29d90;
+  --color-slate-500: #777266;
+  --color-slate-600: #5c584e;
+  --color-slate-700: #47443c;
+  --color-slate-800: #35332d;
+  --color-slate-900: #25231f;
+}
+
+body {
+  @apply min-h-screen text-slate-800 antialiased;
+  background: linear-gradient(180deg, #eef3ef 0%, #f8f6f1 320px) no-repeat #f8f6f1;
+}
+h1, h2 { font-family: var(--font-display); }
 
 @utility btn {
-  @apply cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply cursor-pointer rounded-full px-5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 /* Shared building blocks, so the same long class lists are not repeated. */
 @layer components {
-  .btn-primary { @apply btn bg-indigo-600 text-white hover:bg-indigo-500; }
+  .btn-primary { @apply btn bg-indigo-600 text-white hover:bg-indigo-700; }
   .btn-ghost { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100; }
   .btn-danger { @apply btn border border-rose-200 bg-white text-rose-700 hover:bg-rose-50; }
-  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-2 focus:outline-indigo-500; }
-  .card { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
+  .input { @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-2 focus:outline-indigo-500; }
+  .card { @apply rounded-3xl border border-slate-200/70 bg-white/80 shadow-[0_8px_30px_rgb(60_80_65/0.06)]; }
   .label { @apply block text-xs font-medium text-slate-600; }
 }

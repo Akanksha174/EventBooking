@@ -19,7 +19,7 @@ export function BookingsPage() {
 
   return (
     <>
-      <h1 className="mb-4 text-3xl font-black tracking-tight">My bookings</h1>
+      <h1 className="mb-4 text-4xl font-medium">My bookings</h1>
       {banner}
       {bookings === null && <p className="text-slate-500">Loading…</p>}
       {bookings?.length === 0 && <p className="text-slate-500">You have not booked anything yet.</p>}

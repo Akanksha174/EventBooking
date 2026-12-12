@@ -13,9 +13,9 @@ export function AuthPage({ onLogin }: { onLogin: (s: Session) => void }) {
   };
 
   return (
-    <main className="grid min-h-screen place-items-center bg-gradient-to-br from-indigo-700 to-fuchsia-600 p-4">
-      <div className="card w-full max-w-sm p-8">
-        <h1 className="text-2xl font-black">🎟️ Showtime</h1>
+    <main className="grid min-h-screen place-items-center bg-gradient-to-br from-[#dfe9e1] via-[#f6f3ec] to-[#e7e4ef] p-4">
+      <div className="card w-full max-w-sm p-10">
+        <h1 className="text-4xl italic text-indigo-800">Showtime</h1>
         <p className="mb-6 text-sm text-slate-500">{registering ? 'Create your account' : 'Log in to book tickets'}</p>
         {banner}
         <form onSubmit={submit} className="space-y-4">
