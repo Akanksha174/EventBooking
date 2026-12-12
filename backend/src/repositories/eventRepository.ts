@@ -78,6 +78,15 @@ export class EventRepository {
     return this.findById(id)!;
   }
 
+  /** Adds (or, with a negative number, removes) seats in a single statement. */
+  changeSeats(id: number, by: number): void {
+    this.db.prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?').run(by, id);
+  }
+
+  hasBookings(id: number): boolean {
+    return !!this.db.prepare('SELECT 1 FROM bookings WHERE event_id = ?').get(id);
+  }
+
   delete(id: number): void {
     this.db.prepare('DELETE FROM events WHERE id = ?').run(id);
   }

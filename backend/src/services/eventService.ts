@@ -26,8 +26,16 @@ export class EventService {
     return this.events.update(id, updated);
   }
 
+  addSeats(id: number, seats: number) {
+    this.get(id);
+    this.events.changeSeats(id, seats);
+    return this.get(id);
+  }
+
   delete(id: number) {
     this.get(id);
+    // Deleting would leave booking records pointing at nothing.
+    if (this.events.hasBookings(id)) throw new AppError(409, 'This event has bookings and cannot be deleted');
     this.events.delete(id);
   }
 

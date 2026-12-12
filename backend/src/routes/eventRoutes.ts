@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requireAdmin } from '../middleware/auth.js';
 import { CATEGORIES } from '../repositories/eventRepository.js';
+import type { BookingService } from '../services/bookingService.js';
 import type { EventService } from '../services/eventService.js';
 import { idSchema, isoDate, parse } from '../validate.js';
 
@@ -30,7 +31,11 @@ const searchSchema = z.object({
   maxPrice: price,
 });
 
-export function eventRoutes(events: EventService) {
+const count = z.number().int('must be a whole number').min(1, 'must be at least 1');
+const bookSchema = z.object({ tickets: count });
+const addSeatsSchema = z.object({ seats: count.max(1_000_000) });
+
+export function eventRoutes(events: EventService, bookings: BookingService) {
   const router = Router();
 
   router.get('/', (_req, res) => {
@@ -48,6 +53,15 @@ export function eventRoutes(events: EventService) {
   router.delete('/:id', requireAdmin, (req, res) => {
     events.delete(parse(idSchema, req.params.id));
     res.status(204).end();
+  });
+
+  router.post('/:id/book', (req, res) => {
+    const { tickets } = parse(bookSchema, req.body);
+    res.status(201).json(bookings.book(res.locals.user.id, parse(idSchema, req.params.id), tickets));
+  });
+  router.post('/:id/add-seats', requireAdmin, (req, res) => {
+    const { seats } = parse(addSeatsSchema, req.body);
+    res.json(events.addSeats(parse(idSchema, req.params.id), seats));
   });
 
   return router;
