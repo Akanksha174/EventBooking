@@ -2,9 +2,12 @@
 
 body { @apply bg-stone-50 text-slate-900 antialiased; }
 
+@utility btn {
+  @apply cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
 /* Shared building blocks, so the same long class lists are not repeated. */
 @layer components {
-  .btn { @apply cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
   .btn-primary { @apply btn bg-indigo-600 text-white hover:bg-indigo-500; }
   .btn-ghost { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100; }
   .btn-danger { @apply btn border border-rose-200 bg-white text-rose-700 hover:bg-rose-50; }
