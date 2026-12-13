@@ -17,10 +17,16 @@ const eventSchema = z.object({
   seatsAvailable: z.number().int().min(0).max(1_000_000),
 });
 
+// imp Seats are set on creation and then changed only by booking, cancelling and add-seats.
+const updateSchema = eventSchema.partial().extend({
+  seatsAvailable: z.never('cannot be edited, use Add seats instead').optional(),
+});
+
 // Query-string values arrive as text; blank ones mean "no filter".
 const optional = <S extends z.ZodType>(schema: S) =>
   z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
 const price = optional(z.coerce.number().min(0));
+//
 const searchSchema = z.object({
   name: optional(z.string()),
   venue: optional(z.string()),
@@ -29,7 +35,17 @@ const searchSchema = z.object({
   to: optional(isoDate),
   minPrice: price,
   maxPrice: price,
-});
+})
+  // Cross-field rules. ISO strings in UTC compare correctly as text.
+  .refine((q) => !q.from || !q.to || q.from <= q.to, {
+    path: ['from'],
+    message: 'must not be after "to"',
+  })
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    path: ['minPrice'],
+    message: 'must not be greater than maxPrice',
+  });
+
 
 const count = z.number().int('must be a whole number').min(1, 'must be at least 1');
 const bookSchema = z.object({ tickets: count });
@@ -48,7 +64,7 @@ export function eventRoutes(events: EventService, bookings: BookingService) {
     res.status(201).json(events.create(parse(eventSchema, req.body)));
   });
   router.put('/:id', requireAdmin, (req, res) => {
-    res.json(events.update(parse(idSchema, req.params.id), parse(eventSchema.partial(), req.body)));
+    res.json(events.update(parse(idSchema, req.params.id), parse(updateSchema, req.body)));
   });
   router.delete('/:id', requireAdmin, (req, res) => {
     events.delete(parse(idSchema, req.params.id));

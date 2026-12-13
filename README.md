@@ -50,6 +50,7 @@ All routes except register and login need `Authorization: Bearer <token>`.
 | `PUT /api/events/:id`, `DELETE /api/events/:id` | admin | Update, delete |
 | `POST /api/events/:id/add-seats` | admin | `{ "seats": 50 }` |
 | `POST /api/events/:id/book` | user | `{ "tickets": 2 }` |
+| `GET /api/bookings` | admin | All bookings with event and customer |
 | `GET /api/bookings/me` | user | Own bookings |
 | `POST /api/bookings/:id/cancel` | owner | Cancel before the event starts |
 

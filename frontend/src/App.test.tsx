@@ -38,6 +38,16 @@ describe('before logging in', () => {
   });
 });
 
+//imp frontend tests
+describe('with an invalid stored session', () => {
+  it.each(['{not json', '{}', '"text"', '{"token":"t"}'])('clears %s and shows sign-in', (stored) => {
+    localStorage.setItem('session', stored);
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy();
+    expect(localStorage.getItem('session')).toBeNull();
+  });
+});
+
 describe('after logging in', () => {
   it('puts every section on one page', async () => {
     logIn('user');
@@ -66,8 +76,8 @@ describe('after logging in', () => {
   });
 });
 
-describe('with a backend that has no booking-records endpoint', () => {
-  it('still loads the events for an admin and hides the records table', async () => {
+describe('when booking records fail to load', () => {
+  it('still loads the events, hides the table and shows the error', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) =>
       url === '/api/bookings'
         ? new Response('Not found', { status: 404 })
@@ -75,6 +85,7 @@ describe('with a backend that has no booking-records endpoint', () => {
     logIn('admin');
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Rock Night' })).toBeTruthy();
-    expect(screen.queryByText(/booking records/i)).toBeNull();
+        expect(screen.queryByText(/booking records \(/i)).toBeNull();
+    expect(screen.getByText(/could not load booking records/i)).toBeTruthy();
   });
 });

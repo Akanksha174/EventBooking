@@ -13,6 +13,11 @@ export interface Booking {
   status: 'confirmed' | 'cancelled';
 }
 
+/** A booking plus, for admins. implemented */ 
+export type BookingRecord = Booking & { userName: string; userEmail: string };
+
+
+
 // Joins the event so the client can show its name and date.
 const SELECT = `SELECT b.id, b.user_id AS userId, b.event_id AS eventId, e.name AS eventName,
   e.venue AS eventVenue, e.starts_at AS eventStartsAt, b.tickets,
@@ -41,5 +46,14 @@ export class BookingRepository {
 
   markCancelled(id: number): void {
     this.db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(id);
+  }
+
+    findAll(): BookingRecord[] {
+    // Columns are listed one by one so that password_hash can never be returned.
+    return this.db
+      .prepare(`SELECT r.*, u.name AS userName, u.email AS userEmail
+        FROM (${SELECT}) r JOIN users u ON u.id = r.userId
+        ORDER BY r.bookedAt DESC, r.id DESC`)
+      .all() as unknown as BookingRecord[];
   }
 }

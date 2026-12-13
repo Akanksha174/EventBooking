@@ -26,6 +26,32 @@ describe('bookings', () => {
   /** Moves the event into the past, which the API would not let us book. */
   const startEvent = () =>
     ctx.db.prepare('UPDATE events SET starts_at = ? WHERE id = ?').run(daysFromNow(-1), eventId);
+  
+  it('allows admins to view all booking records', async () => {
+  await book(2);
+
+  const res = await ctx.api
+    .get('/api/bookings')
+    .set('Authorization', admin);
+
+  expect(res.status).toBe(200);
+  expect(res.body).toHaveLength(1);
+
+  expect(res.body[0]).toMatchObject({
+    tickets: 2,
+    eventName: 'Rock Night',
+    userEmail: 'user@example.com',
+    userName: 'User',
+  });
+});
+
+it('does not allow normal users to view all bookings', async () => {
+  const res = await ctx.api
+    .get('/api/bookings')
+    .set('Authorization', user);
+
+  expect(res.status).toBe(403);
+});
 
   it('books tickets, records the booking and reduces the seats', async () => {
     const res = await book(3);
@@ -103,6 +129,34 @@ describe('bookings', () => {
     await book(1);
     const res = await ctx.api.delete(`/api/events/${eventId}`).set('Authorization', admin);
     expect(res.status).toBe(409);
+  });
+//Backend tests imp
+    describe('admin booking records', () => {
+    const all = (who?: string) => {
+      const req = ctx.api.get('/api/bookings');
+      return who ? req.set('Authorization', who) : req;
+    };
+
+    it('returns every booking with event and user details', async () => {
+      await book(1);
+      await book(2, await userAuth(ctx, 'other@example.com'));
+      const res = await all(admin);
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(2);
+      expect(res.body[0]).toMatchObject({ tickets: 2, eventName: 'Rock Night', userEmail: 'other@example.com' });
+      expect(JSON.stringify(res.body)).not.toMatch(/password/i);
+    });
+    it('is admin only', async () => {
+      expect((await all(user)).status).toBe(403);
+      expect((await all()).status).toBe(401);
+    });
+  });
+
+  it('never oversells when requests arrive together', async () => {
+    const results = await Promise.all(Array.from({ length: 8 }, () => book(3)));
+    expect(results.filter((r) => r.status === 201)).toHaveLength(3);
+    expect(results.filter((r) => r.status === 400)).toHaveLength(5);
+    expect(seats()).toBe(1);
   });
 
   describe('adding seats', () => {

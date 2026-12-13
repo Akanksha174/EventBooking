@@ -30,6 +30,9 @@ export class BookingService {
   listForUser(userId: number) {
     return this.bookings.findByUser(userId);
   }
+  listAll() {
+  return this.bookings.findAll();
+}
 
   cancel(userId: number, bookingId: number) {
     return transaction(this.db, () => {

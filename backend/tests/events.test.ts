@@ -61,6 +61,16 @@ describe('events', () => {
       const res = await ctx.api.put(`/api/events/${body.id}`).set('Authorization', admin).send({ venue: 'Town Hall' });
       expect(res.body).toMatchObject({ venue: 'Town Hall', name: 'Rock Night', seatsAvailable: 100 });
     });
+
+    //imp
+    it('does not let an update overwrite the seat count', async () => {
+    const { body } = await create();
+    const res = await ctx.api.put(`/api/events/${body.id}`).set('Authorization', admin).send({ seatsAvailable: 5 });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/seatsAvailable/);
+    expect((await list()).body[0].seatsAvailable).toBe(100);
+    });
+
     it('returns 404 for a missing event', async () => {
       const res = await ctx.api.put('/api/events/999').set('Authorization', admin).send({ name: 'X' });
       expect(res.status).toBe(404);
@@ -92,6 +102,13 @@ describe('events', () => {
     ])('searches by %s', async (query, expected) => {
       expect(names(await list(`/api/events/search?${query}`))).toEqual(expected);
     });
+
+    //imp
+        it.each([`from=${daysFromNow(40)}&to=${daysFromNow(20)}`, 'minPrice=100&maxPrice=50', 'minPrice=1&maxPrice=0'])(
+      'rejects the reversed range %s',
+      async (query) => expect((await list(`/api/events/search?${query}`)).status).toBe(400),
+    );
+    
     it('searches by date range', async () => {
       const res = await list(`/api/events/search?from=${daysFromNow(20)}&to=${daysFromNow(40)}`);
       expect(names(res)).toEqual(['Tech Summit']);

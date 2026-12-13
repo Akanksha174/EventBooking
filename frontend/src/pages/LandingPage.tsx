@@ -22,17 +22,24 @@ export function LandingPage({ user, onLogOut }: { user: User; onLogOut: () => vo
   const now = useNow();
 
   const refresh = useCallback(() => run(async () => {
+  let recordsError: Error | undefined;
     const [all, found, mine, everyones] = await Promise.all([
       api<EventItem[]>('/events'),
       query ? api<EventItem[]>(`/events/search?${query}`) : null,
       api<Booking[]>('/bookings/me'),
-      // Optional: an older backend has no such endpoint, and the page must still load.
-      isAdmin ? api<BookingRecord[]>('/bookings').catch(() => null) : null,
+
+            // imp A failure here must not stop the rest of the page loading
+      isAdmin ? api<BookingRecord[]>('/bookings').catch((e: Error) => { recordsError = e; return null; }) : null,
     ]);
     setUpcoming(all);
     setResults(found ?? all);
     setBookings(mine);
     setRecords(everyones);
+    // imp 
+        if (recordsError) {
+      console.error(recordsError);
+      throw new Error(`Could not load booking records: ${recordsError.message}`);
+    }
   }), [query, isAdmin]);
   useEffect(() => { refresh(); }, [refresh]);
 

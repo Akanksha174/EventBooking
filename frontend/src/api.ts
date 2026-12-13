@@ -3,7 +3,18 @@ import type { User } from './types';
 export interface Session { token: string; user: User }
 
 const KEY = 'session';
-export const loadSession = (): Session | null => JSON.parse(localStorage.getItem(KEY) ?? 'null');
+/** imp Returns the stored session, or null after clearing one that is unreadable or incomplete. */
+export const loadSession = (): Session | null => {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (s === null) return null;
+    if (typeof s.token === 'string' && typeof s.user?.name === 'string' && ['user', 'admin'].includes(s.user.role)) return s;
+  } catch {
+    // Not valid JSON: fall through and clear it.
+  }
+  localStorage.removeItem(KEY);
+  return null;
+};
 export const saveSession = (s: Session | null) =>
   s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY);
 
