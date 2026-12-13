@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { BookingCard } from '../components/BookingCard';
+import { PageBanner } from '../components/Panel';
 import type { Booking } from '../types';
 import { useNotice } from '../useNotice';
 
@@ -19,7 +20,7 @@ export function BookingsPage() {
 
   return (
     <>
-      <h1 className="mb-4 text-4xl font-medium">My bookings</h1>
+      <PageBanner title="My bookings" subtitle="Your tickets, past and upcoming." />
       {banner}
       {bookings === null && <p className="text-slate-500">Loading…</p>}
       {bookings?.length === 0 && <p className="text-slate-500">You have not booked anything yet.</p>}

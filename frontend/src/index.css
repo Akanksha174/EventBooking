@@ -1,39 +1,42 @@
 @import "tailwindcss";
 
+/* One dark palette for the whole app: change a colour here and every page follows. */
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Sora", ui-sans-serif, system-ui, sans-serif;
 
-  /* sage green replaces indigo */
-  --color-indigo-50: #f3f6f3;
-  --color-indigo-100: #e6ede7;
-  --color-indigo-200: #cfddd2;
-  --color-indigo-300: #adc4b3;
-  --color-indigo-400: #85a58f;
-  --color-indigo-500: #668a72;
-  --color-indigo-600: #4f7059;
-  --color-indigo-700: #405a49;
-  --color-indigo-800: #35493c;
-  --color-indigo-900: #2c3b32;
+  --color-night: #15152b;
+  --color-surface: #1f1f3b;
+  --color-lime: #d9f94f;
 
-  /* warm greys replace slate */
-  --color-slate-50: #f8f7f4;
-  --color-slate-100: #f1efea;
-  --color-slate-200: #e5e2da;
-  --color-slate-300: #d3cfc4;
-  --color-slate-400: #a29d90;
-  --color-slate-500: #777266;
-  --color-slate-600: #5c584e;
-  --color-slate-700: #47443c;
-  --color-slate-800: #35332d;
-  --color-slate-900: #25231f;
+  /* purple */
+  --color-indigo-50: #2e2856;
+  --color-indigo-100: #322b60;
+  --color-indigo-500: #9d83f5;
+  --color-indigo-600: #7b5ce0;
+  --color-indigo-700: #6a4ac9;
+  --color-indigo-800: #c9bbff;
+
+  /* The greys run from dark to light, because the background is dark. */
+  --color-slate-50: #1a1a33;
+  --color-slate-100: #2a2a4a;
+  --color-slate-200: #33335a;
+  --color-slate-300: #45456d;
+  --color-slate-400: #8686a8;
+  --color-slate-500: #a0a0c0;
+  --color-slate-600: #b9b9d4;
+  --color-slate-700: #d4d4e8;
+  --color-slate-800: #e8e8f5;
+  --color-slate-900: #ffffff;
 }
 
+:root { color-scheme: dark; }
 body {
-  @apply min-h-screen text-slate-800 antialiased;
-  background: linear-gradient(180deg, #eef3ef 0%, #f8f6f1 320px) no-repeat #f8f6f1;
+  @apply min-h-screen bg-night text-slate-800 antialiased;
+  /* faint purple and pink glows behind every page */
+  background-image:
+    radial-gradient(40rem 30rem at 0% 0%, rgb(123 92 224 / 0.18), transparent),
+    radial-gradient(40rem 30rem at 100% 60%, rgb(255 143 177 / 0.08), transparent);
 }
-h1, h2 { font-family: var(--font-display); }
 
 @utility btn {
   @apply cursor-pointer rounded-full px-5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
@@ -42,9 +45,16 @@ h1, h2 { font-family: var(--font-display); }
 /* Shared building blocks, so the same long class lists are not repeated. */
 @layer components {
   .btn-primary { @apply btn bg-indigo-600 text-white hover:bg-indigo-700; }
-  .btn-ghost { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100; }
-  .btn-danger { @apply btn border border-rose-200 bg-white text-rose-700 hover:bg-rose-50; }
-  .input { @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-2 focus:outline-indigo-500; }
-  .card { @apply rounded-3xl border border-slate-200/70 bg-white/80 shadow-[0_8px_30px_rgb(60_80_65/0.06)]; }
+  .btn-lime { @apply btn bg-lime text-night hover:brightness-95; }
+  .btn-ghost { @apply btn border border-slate-300 text-slate-700 hover:bg-slate-100; }
+  .btn-danger { @apply btn border border-rose-400/40 text-rose-300 hover:bg-rose-500/10; }
+  .input { @apply w-full rounded-xl border border-slate-300 bg-night px-3 py-2.5 text-sm focus:outline-2 focus:outline-lime; }
+  .card { @apply rounded-3xl border border-slate-200 bg-surface shadow-xl shadow-black/20; }
   .label { @apply block text-xs font-medium text-slate-600; }
+}
+
+/* Slow bobbing used by the tickets on the sign-in page. */
+@theme {
+  --animate-float: float 6s ease-in-out infinite;
+  @keyframes float { 50% { translate: 0 -12px; } }
 }

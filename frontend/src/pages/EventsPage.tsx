@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api } from '../api';
 import { EventCard } from '../components/EventCard';
 import { EventForm } from '../components/EventForm';
+import { PageBanner } from '../components/Panel';
 import { SearchBar } from '../components/SearchBar';
 import type { EventItem } from '../types';
 import { useNotice } from '../useNotice';
@@ -61,13 +62,11 @@ export function EventsPage({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-medium">Upcoming events</h1>
-          <p className="mt-1 text-sm text-slate-500">Find something to look forward to.</p>
-        </div>
-        {isAdmin && <button className="btn-primary" onClick={() => setEditing('new')}>+ New event</button>}
-      </div>
+      <PageBanner
+        title="Upcoming events"
+        subtitle="Find something to look forward to."
+        action={isAdmin && <button className="btn-lime" onClick={() => setEditing('new')}>+ New event</button>}
+      />
       {banner}
       {editing && (
         <EventForm
