@@ -48,3 +48,14 @@ describe('BookingCard', () => {
     expect(button(/cancel/i)).toBeNull();
   });
 });
+
+describe('ticket quantity', () => {
+  it.each(['0', '1.5', '6'])('refuses %s tickets with a message', (value) => {
+    const onBook = vi.fn();
+    render(<EventCard event={event} onBook={onBook} />);
+    fireEvent.change(screen.getByLabelText(/tickets/i), { target: { value } });
+    fireEvent.click(button(/book/i)!);
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(onBook).not.toHaveBeenCalled();
+  });
+});

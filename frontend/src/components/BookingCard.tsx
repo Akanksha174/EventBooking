@@ -8,7 +8,8 @@ export function BookingCard({ booking, onCancel }: { booking: Booking; onCancel:
   return (
     <article className="card flex flex-wrap items-center justify-between gap-4 p-5">
       <div className="text-sm text-slate-600">
-        <h2 className="text-xl font-medium text-slate-800">{booking.eventName}</h2>
+        <p className="text-xs font-semibold uppercase tracking-widest text-lime">Booking #{booking.id}</p>
+        <h3 className="text-xl font-medium text-slate-800">{booking.eventName}</h3>
         <p>{formatDate(booking.eventStartsAt)} · {booking.eventVenue}</p>
         <p>
           {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'} · {formatPrice(booking.totalPrice)} ·

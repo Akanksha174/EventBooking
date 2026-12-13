@@ -4,15 +4,15 @@
 @theme {
   --font-sans: "Sora", ui-sans-serif, system-ui, sans-serif;
 
-  --color-night: #15152b;
-  --color-surface: #1f1f3b;
-  --color-lime: #d9f94f;
+  --color-night: #151428;
+  --color-surface: #211d40;
+  --color-lime: #d7fa48;
 
   /* purple */
   --color-indigo-50: #2e2856;
   --color-indigo-100: #322b60;
   --color-indigo-500: #9d83f5;
-  --color-indigo-600: #7b5ce0;
+  --color-indigo-600: #8057e5;
   --color-indigo-700: #6a4ac9;
   --color-indigo-800: #c9bbff;
 
@@ -30,11 +30,14 @@
 }
 
 :root { color-scheme: dark; }
+html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: 5rem; } /* clears the sticky header */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   @apply min-h-screen bg-night text-slate-800 antialiased;
   /* faint purple and pink glows behind every page */
   background-image:
-    radial-gradient(40rem 30rem at 0% 0%, rgb(123 92 224 / 0.18), transparent),
+    radial-gradient(40rem 30rem at 0% 0%, rgb(128 87 229 / 0.18), transparent),
     radial-gradient(40rem 30rem at 100% 60%, rgb(255 143 177 / 0.08), transparent);
 }
 

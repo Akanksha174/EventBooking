@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { api, type Session } from '../api';
 import { TicketArt } from '../components/Art';
 import { Panel } from '../components/Panel';
@@ -18,7 +17,7 @@ function Showcase() {
           </div>
           <div>
             <p className="text-3xl font-extrabold leading-tight">Your next great night starts here.</p>
-            <p className="mt-3 text-sm text-white/80">Concerts, conferences, sport and theatre in one place.</p>
+            <p className="mt-3 text-sm text-white/80">Concerts, conferences, sports and theatre in one place.</p>
           </div>
         </div>
       </Panel>
@@ -26,7 +25,7 @@ function Showcase() {
   );
 }
 
-export function AuthPage({ onLogin }: { onLogin: (s: Session) => void }) {
+export function AuthPage({ onLogin, onHome }: { onLogin: (s: Session) => void; onHome: () => void }) {
   const [registering, setRegistering] = useState(false);
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -54,7 +53,7 @@ export function AuthPage({ onLogin }: { onLogin: (s: Session) => void }) {
     <div className="card mx-auto grid min-h-[36rem] w-full max-w-4xl overflow-hidden shadow-2xl shadow-indigo-600/20 md:grid-cols-2">
       <Showcase />
       <div className="flex flex-col justify-center p-8 sm:p-12">
-        <Link to="/" className="mb-6 self-start text-sm text-slate-500 hover:text-slate-900">← Back to home</Link>
+        {/* <button type="button" onClick={onHome} className="mb-6 cursor-pointer self-start text-sm text-slate-500 hover:text-slate-900">← Back to home</button> */}
         <h1 className="text-3xl font-extrabold">{registering ? 'Join Showtime' : 'Welcome back'}</h1>
         <p className="mb-6 mt-1 text-sm text-slate-500">
           {registering ? 'Create an account to start booking.' : 'Sign in to book your tickets.'}

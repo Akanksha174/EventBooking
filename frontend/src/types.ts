@@ -13,6 +13,9 @@ export interface EventItem {
   seatsAvailable: number;
 }
 
+/** A booking as an admin sees it. */
+export type BookingRecord = Booking & { userName: string; userEmail: string };
+
 export interface Booking {
   id: number;
   eventName: string;

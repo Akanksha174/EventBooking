@@ -35,7 +35,7 @@ export function EventForm({ event, onSave, onClose }: Props) {
 
   return (
     <form onSubmit={submit} className="card mb-6 grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
-      <h2 className="font-bold sm:col-span-2 lg:col-span-4">{event ? `Edit ${event.name}` : 'New event'}</h2>
+      <h3 className="font-bold sm:col-span-2 lg:col-span-4">{event ? `Edit ${event.name}` : 'New event'}</h3>
       {field('Event code', 'code')}
       {field('Name', 'name')}
       {field('Venue', 'venue')}

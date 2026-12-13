@@ -13,20 +13,32 @@ const COLOURS: Record<EventItem['category'], string> = {
 
 interface Props {
   event: EventItem;
-  onBook: (tickets: number) => void;
+  onBook: (tickets: number) => unknown;
   adminActions?: ReactNode;
 }
 
 /** One event, styled like a ticket stub. */
 export function EventCard({ event, onBook, adminActions }: Props) {
   const [tickets, setTickets] = useState(1);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const started = hasStarted(event.startsAt);
   const soldOut = event.seatsAvailable === 0;
   const disabled = started || soldOut;
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    onBook(tickets);
+    if (!Number.isInteger(tickets) || tickets < 1) return setError('Enter a whole number of at least 1');
+    if (tickets > event.seatsAvailable) return setError(`Only ${event.seatsAvailable} seats are available`);
+    setError('');
+    setBusy(true); // stops a double click from booking twice
+    try {
+      await onBook(tickets);
+    } catch (failure) {
+      setError((failure as Error).message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -34,7 +46,7 @@ export function EventCard({ event, onBook, adminActions }: Props) {
       <header className={`relative overflow-hidden bg-gradient-to-br ${COLOURS[event.category]} px-6 py-6 text-white`}>
         <span aria-hidden="true" className="absolute -right-8 -top-8 size-32 rounded-full bg-lime/30 blur-2xl" />
         <p className="text-xs font-semibold uppercase tracking-widest text-lime">{event.category} · {event.code}</p>
-        <h2 className="mt-1 relative text-2xl font-bold !text-white">{event.name}</h2>
+        <h3 className="mt-1 relative text-2xl font-bold !text-white">{event.name}</h3>
       </header>
       <div className="flex flex-1 flex-col gap-1 border-b border-dashed border-slate-200 px-6 py-5 text-sm text-slate-600">
         <p className="font-medium text-slate-900">{formatDate(event.startsAt)}</p>
@@ -46,7 +58,7 @@ export function EventCard({ event, onBook, adminActions }: Props) {
           </span>
         </p>
       </div>
-      <form onSubmit={submit} className="flex items-end gap-3 px-6 py-5">
+      <form onSubmit={submit} noValidate className="flex flex-wrap items-end gap-3 px-6 py-5">
         <label className="label w-24">
           Tickets
           <input
@@ -54,9 +66,10 @@ export function EventCard({ event, onBook, adminActions }: Props) {
             disabled={disabled} value={tickets} onChange={(e) => setTickets(Number(e.target.value))}
           />
         </label>
-        <button className="btn-primary flex-1" disabled={disabled}>
+        <button className="btn-primary flex-1" disabled={disabled || busy}>
           {started ? 'Already started' : soldOut ? 'Sold out' : 'Book'}
         </button>
+        {error && <p role="alert" className="w-full text-xs text-rose-300">{error}</p>}
       </form>
       {adminActions && <div className="flex flex-wrap gap-2 border-t border-slate-200 bg-slate-50 p-4">{adminActions}</div>}
     </article>
